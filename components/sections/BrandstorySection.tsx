@@ -7,19 +7,19 @@ import { CheckCircle } from "lucide-react";
 
 const pillars = [
   {
-    title: "Meticulous Craftsmanship",
+    title: "Design & Construction",
     description:
-      "Every detail — from structural integrity to interior finishes — is executed to the highest standards.",
+      "Expertise in project planning, structural engineering and building construction.",
   },
   {
     title: "Prime Locations",
     description:
-      "All our developments are positioned in Abuja's most coveted and well-connected neighbourhoods.",
+      "Residential developments across Maitama, Katampe Extension, Jahi and Guzape.",
   },
   {
-    title: "Trusted by Thousands",
+    title: "Our Experience",
     description:
-      "A growing community of homeowners across Abuja and beyond who chose Onnan Unity.",
+      "Over two decades of delivering real estate and infrastructure projects.",
   },
 ];
 
@@ -73,19 +73,20 @@ export default function BrandStorySection() {
           <div className="flex items-center gap-3">
             <span className="gold-rule" />
             <span className="font-sans text-[10px] uppercase tracking-[0.25em] text-luxury-gold font-medium">
-              Our Mission
+              About Onnan Unity
             </span>
           </div>
           <h2 className="font-display font-light text-3xl md:text-5xl text-luxury-cream leading-tight">
-            Built to last. Designed to inspire.
+            Developing properties since 2003
           </h2>
           <p className="font-sans text-sm text-luxury-muted leading-relaxed max-w-lg">
-            Onnan Unity delivers premium real estate across Abuja's most
-            sought-after neighborhoods. Every home is crafted with precision and
-            purpose.
+            Established in 1999, Onnan Unity is a Nigerian real estate
+            development and civil engineering company. Our portfolio spans
+            private residences, apartments, commercial developments and
+            infrastructure projects across Nigeria.
           </p>
 
-          <div className="flex flex-col gap-4 pt-2">
+          <div className="flex flex-col gap-5 pt-2">
             {pillars.map((pillar, i) => (
               <div key={i} className="flex items-start gap-4">
                 <CheckCircle
@@ -93,9 +94,12 @@ export default function BrandStorySection() {
                   className="text-luxury-gold mt-0.5 shrink-0"
                 />
                 <div>
-                  <h4 className="font-sans text-sm font-medium text-luxury-cream mb-0.5">
+                  <h4 className="font-sans text-sm font-medium text-luxury-cream mb-1">
                     {pillar.title}
                   </h4>
+                  <p className="font-sans text-sm text-luxury-muted leading-relaxed">
+                    {pillar.description}
+                  </p>
                 </div>
               </div>
             ))}

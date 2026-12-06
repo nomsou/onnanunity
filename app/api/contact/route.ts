@@ -12,6 +12,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // "interest" is the selected development slug (or the engineering /
+    // general enquiry option) from the contact form.
     const emailRegex = /^\S+@\S+\.\S+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(

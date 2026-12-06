@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { properties } from "@/lib/properties";
 
 interface FormValues {
   firstName: string;
@@ -15,15 +16,48 @@ interface FormValues {
   message: string;
 }
 
+/**
+ * Contact form used by the dedicated contact page. The development enquiry
+ * select is preselected from the ?development= query parameter when arriving
+ * from a property details page.
+ */
+
+// Development options derive from the central property data source, plus the
+// engineering division and a general option.
+const ENGINEERING_OPTION = "engineering-services";
+const GENERAL_OPTION = "general-enquiry";
+
+const interestOptions = [
+  ...properties.map((p) => ({
+    value: p.slug,
+    label: `${p.name} - ${p.location}`,
+  })),
+  { value: ENGINEERING_OPTION, label: "Engineering Services" },
+  { value: GENERAL_OPTION, label: "General Enquiry" },
+];
+
 export default function ContactSection() {
   const rootRef = useRef(null);
   const [success, setSuccess] = useState(false);
+  const [failed, setFailed] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>();
+
+  // Preselect the development the visitor enquired about, when supported.
+  // Read from the URL after mount so the section prerenders fully.
+  useEffect(() => {
+    const development = new URLSearchParams(window.location.search).get(
+      "development",
+    );
+    if (development && interestOptions.some((o) => o.value === development)) {
+      setValue("interest", development);
+    }
+  }, [setValue]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -41,6 +75,7 @@ export default function ContactSection() {
   }, []);
 
   const onFormSubmit = async (data: FormValues) => {
+    setFailed(false);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -50,9 +85,12 @@ export default function ContactSection() {
       if (res.ok) {
         setSuccess(true);
         reset();
+      } else {
+        setFailed(true);
       }
     } catch (err) {
       console.error(err);
+      setFailed(true);
     }
   };
 
@@ -75,7 +113,7 @@ export default function ContactSection() {
               </span>
             </div>
             <h2 className="font-display font-light text-4xl text-luxury-cream">
-              We'd love to hear from you
+              We&apos;d love to hear from you
             </h2>
           </div>
 
@@ -102,10 +140,10 @@ export default function ContactSection() {
                   Call Us
                 </p>
                 <a
-                  href="tel:+2348060328758"
+                  href="tel:+2349138453033"
                   className="text-luxury-cream hover:text-luxury-gold transition-colors"
                 >
-                  +234 806 032 8758
+                  +234 913 845 3033
                 </a>
               </div>
             </div>
@@ -169,12 +207,8 @@ export default function ContactSection() {
                 ✓
               </div>
               <h4 className="font-display text-xl text-luxury-cream">
-                Message Successfully Sent
+                Thank you for your enquiry. Our team will be in touch.
               </h4>
-              <p className="font-sans text-xs text-luxury-muted max-w-xs leading-relaxed">
-                A member of our property advisory or technical team will follow
-                up on this query within 24 hours.
-              </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
@@ -190,6 +224,11 @@ export default function ContactSection() {
                   className={inputClasses}
                 />
               </div>
+              {errors.firstName || errors.lastName ? (
+                <p className="font-sans text-xs text-red-700">
+                  Please complete the required fields.
+                </p>
+              ) : null}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
                   type="email"
@@ -207,16 +246,13 @@ export default function ContactSection() {
               <select
                 {...register("interest", { required: true })}
                 className={inputClasses}
-                defaultValue=""
+                defaultValue={GENERAL_OPTION}
               >
-                <option value="" disabled>
-                  I'm enquiring about... *
-                </option>
-                <option value="askia">Askia Portfolio Communities</option>
-                <option value="gana">Gana Luxury Villas</option>
-                <option value="embe">Embe Terraces Framework</option>
-                <option value="construction">Civil Construction Arm</option>
-                <option value="solar">Solar Energy Engineering</option>
+                {interestOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
               <textarea
                 {...register("message", { required: true })}
@@ -224,6 +260,12 @@ export default function ContactSection() {
                 rows={4}
                 className={`${inputClasses} resize-none`}
               />
+
+              {failed ? (
+                <p role="alert" className="font-sans text-xs text-red-700">
+                  We could not submit your enquiry. Please try again.
+                </p>
+              ) : null}
 
               <button
                 type="submit"

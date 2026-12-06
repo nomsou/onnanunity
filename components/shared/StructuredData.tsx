@@ -1,22 +1,35 @@
+/**
+ * Single organisation identity for the whole website (real estate and
+ * engineering services are one company). Facts come from the corporate
+ * profile; no registration badges or certifications are claimed here.
+ */
 export function OrganizationSchema() {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "RealEstateAgent",
-    name: "Onnan Unity",
-    url: "https://onnanunity.com",
-    logo: "https://onnanunity.com/images/logo.png",
+    "@type": "Organization",
+    name: "Onnan Unity Co. Ltd.",
+    url: "https://www.onnanunity.com",
+    logo: "https://www.onnanunity.com/images/logo.png",
     description:
-      "Premium residential real estate developer in Abuja, Nigeria. Specialising in luxury villas, terraces, and smart communities across Maitama, Jahi, and other prestigious FCT neighbourhoods.",
+      "Nigerian real estate development and civil engineering company. Established in 1999, with a portfolio of residential, commercial and infrastructure projects across Nigeria.",
+    foundingDate: "1999",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "2b Samuel A. Ogedengbe Crescent",
+      streetAddress: "2B Samuel A. Ogedengbe Crescent",
       addressLocality: "Jabi",
       addressRegion: "Abuja",
       addressCountry: "NG",
     },
-    telephone: "+234-806-032-8758",
+    telephone: "+234-913-845-3033",
     email: "info@onnanunity.com",
-    areaServed: "Abuja, Nigeria",
+    areaServed: "Nigeria",
+    knowsAbout: [
+      "Real estate development",
+      "Civil engineering",
+      "Building construction",
+      "Road construction",
+      "Water infrastructure",
+    ],
     sameAs: [
       "https://www.instagram.com/onnanunityco",
       "https://www.linkedin.com/company/onnan-unity-company-limited/",

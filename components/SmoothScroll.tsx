@@ -2,6 +2,7 @@
 
 import { ReactLenis, useLenis } from "@studio-freight/react-lenis";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -9,16 +10,26 @@ interface SmoothScrollProps {
   children: React.ReactNode;
 }
 
-export default function SmoothScroll({ children }: SmoothScrollProps) {
+// This bridge must be rendered inside the ReactLenis provider.
+function ScrollTriggerBridge() {
+  const pathname = usePathname();
+
   useLenis(() => {
     ScrollTrigger.update();
   });
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.refresh();
-  }, []);
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
+  return null;
+}
+
+export default function SmoothScroll({ children }: SmoothScrollProps) {
   return (
     <ReactLenis
       root
@@ -29,6 +40,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
         wheelMultiplier: 1.0,
       }}
     >
+      <ScrollTriggerBridge />
       <div>{children}</div>
     </ReactLenis>
   );

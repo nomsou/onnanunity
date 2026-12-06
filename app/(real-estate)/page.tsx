@@ -1,29 +1,29 @@
-import StatsSection from "@/components/sections/StatsSection";
 import AnchorProjectSection from "@/components/sections/AnchorProjectSection";
 import StatsDivider from "@/components/sections/StatsDivider";
 import PropertiesSection from "@/components/sections/PropertiesSection";
 import BrandStorySection from "@/components/sections/BrandstorySection";
-import ServicesSection from "@/components/sections/ServicesSection";
-import { getProperties } from "@/utils/propertyutils";
+import { getPortfolioProperties } from "@/lib/properties";
 
 export default function Home() {
-  const properties = getProperties();
+  const properties = getPortfolioProperties();
   const total = properties.length;
 
   return (
     <>
       <AnchorProjectSection />
-      {/* <StatsSection /> */}
 
-      {properties.map((property, index) => (
-        <div key={property.id}>
-          <StatsDivider label="Featured Estate" value={property.name} />
-          <PropertiesSection property={property} index={index} total={total} />
-        </div>
-      ))}
+      {/* Portfolio sequence - existing order preserved. The wrapper gives the
+          navigation's Portfolio link a stable homepage anchor. */}
+      <div id="portfolio">
+        {properties.map((property, index) => (
+          <div key={property.id}>
+            <StatsDivider label={property.category} value={property.name} />
+            <PropertiesSection property={property} index={index} total={total} />
+          </div>
+        ))}
+      </div>
 
       <BrandStorySection />
-      {/* <ServicesSection /> */}
     </>
   );
 }

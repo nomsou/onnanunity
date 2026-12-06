@@ -2,10 +2,10 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Onnan Unity | Real Estate Company Abuja",
+    name: "Onnan Unity - Luxury Real Estate Developer in Abuja",
     short_name: "Onnan Unity",
     description:
-      "Premium residential developments across Abuja's most prestigious addresses.",
+      "Established in 1999, Onnan Unity develops premium apartments, villas and commercial properties in Abuja, with engineering and construction expertise across Nigeria.",
     start_url: "/",
     display: "standalone",
     background_color: "#F7F6F2",

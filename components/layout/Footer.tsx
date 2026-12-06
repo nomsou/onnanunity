@@ -2,74 +2,74 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MapPin, Phone, Mail, Instagram, Linkedin } from "lucide-react";
+import {
+  getAnchorProperty,
+  getCompletedDevelopments,
+  getOngoingDevelopments,
+} from "@/lib/properties";
+import { useSectionNavigation } from "@/hooks/useSectionNavigation";
 
+/**
+ * Shared footer used across the whole website. Completed and ongoing
+ * development lists are derived from the central property data source and
+ * link to the individual property details pages.
+ */
 export default function Footer() {
   const rootRef = useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
+  const navigate = useSectionNavigation();
+  const pathname = usePathname();
 
-  const completedDevelopments = [
-    { label: "Askia I", href: "#askia-i" },
-    { label: "Askia II", href: "#askia-ii" },
-    { label: "Gana Villas", href: "#gana-villas" },
-    { label: "Mansa", href: "#mansa" },
-    { label: "Samori Villas", href: "#samori" },
-    { label: "Sonni Villas", href: "#sonni" },
-    { label: "Embe Terraces", href: "#embe-terraces" },
-  ];
-
-  const inProgressDevelopments = [
-    { label: "The Madeira ★", href: "#anchor" },
-    { label: "Ganges Heights", href: "#ganges-heights" },
-    { label: "Bangui Place", href: "#bangui-place" },
-    { label: "Neo-Classic Villas", href: "#neo-classic-villas" },
-    { label: "Elbe Vista", href: "#elbe-vista" },
-    { label: "Ziva Villas", href: "#ziva-villas" },
-  ];
+  const anchor = getAnchorProperty();
+  const completedDevelopments = getCompletedDevelopments();
+  const ongoingDevelopments = getOngoingDevelopments();
 
   const navLinks = [
-    { label: "The Madeira", href: "#anchor" },
+    { label: "The Madeira", href: `/properties/${anchor.slug}` },
     { label: "Portfolio", href: "#portfolio" },
     { label: "About", href: "#mission" },
-    { label: "Services", href: "#services" },
-    { label: "Contact", href: "#footer" },
+    { label: "Contact", href: "/contact" },
   ];
 
   const serviceLinks = [
-    { label: "Real Estate", href: "#/" },
-    { label: "Engineering", href: "/engineering-services" },
+    { label: "Real Estate", href: "/" },
+    { label: "Engineering Services", href: "/engineering-services" },
   ];
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const ctx = gsap.context(() => {
       gsap.from(".footer-fade-up", {
         y: 30,
         opacity: 0,
+        // Keep links visible if the scroll trigger has not fired.
+        immediateRender: false,
         duration: 1.2,
         stagger: 0.08,
         ease: "power3.out",
         scrollTrigger: {
           trigger: rootRef.current,
-          start: "top 85%",
+          start: "clamp(top 85%)",
+          once: true,
         },
       });
     }, rootRef);
     return () => ctx.revert();
-  }, []);
+  }, [pathname]);
 
-  const handleSectionScroll = (
+  const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     target: string,
   ) => {
     if (target.startsWith("#")) {
       e.preventDefault();
-      const element = document.querySelector(target);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      navigate(target);
     }
   };
 
@@ -92,8 +92,9 @@ export default function Footer() {
               </span>
             </Link>
             <p className="font-sans text-sm text-luxury-muted leading-relaxed max-w-sm">
-              Engineering, construction and real estate development. Delivering
-              infrastructure and high-value real estate assets across Nigeria.
+              Real estate development, engineering and construction.
+              Established in 1999, with a portfolio of residential, commercial
+              and infrastructure projects across Nigeria.
             </p>
             <div className="flex flex-col gap-3 mt-1">
               <a
@@ -131,14 +132,14 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4 w-[12%]">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Navigate
+              Navigation
             </h4>
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <a
-                  key={link.href}
+                  key={link.label}
                   href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
                   {link.label}
@@ -147,24 +148,16 @@ export default function Footer() {
             </nav>
           </div>
 
-          <div className="footer-fade-up flex flex-col gap-4 w-[12%]">
+          <div className="footer-fade-up flex flex-col gap-4 w-[16%]">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Services
+              Our Services
             </h4>
             <nav className="flex flex-col gap-2">
               {serviceLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
-                  onClick={(e) => {
-                    if (link.href.startsWith("#")) {
-                      e.preventDefault();
-                      const element = document.querySelector(link.href);
-                      if (element) {
-                        element.scrollIntoView({ behavior: "smooth" });
-                      }
-                    }
-                  }}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
                   {link.label}
@@ -173,37 +166,37 @@ export default function Footer() {
             </nav>
           </div>
 
-          <div className="footer-fade-up flex flex-col gap-4 w-[20%]">
+          <div className="footer-fade-up flex flex-col gap-4 w-[16%]">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Completed
+              Completed Developments
             </h4>
             <nav className="flex flex-col gap-2">
-              {completedDevelopments.map((link) => (
+              {completedDevelopments.map((property) => (
                 <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  key={property.id}
+                  href={`/properties/${property.slug}`}
+                  onClick={(e) => handleLinkClick(e, `/properties/${property.slug}`)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
-                  {link.label}
+                  {property.name}
                 </a>
               ))}
             </nav>
           </div>
 
-          <div className="footer-fade-up flex flex-col gap-4 w-[20%]">
+          <div className="footer-fade-up flex flex-col gap-4 w-[16%]">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              In Progress
+              Ongoing Developments
             </h4>
             <nav className="flex flex-col gap-2">
-              {inProgressDevelopments.map((link) => (
+              {ongoingDevelopments.map((property) => (
                 <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  key={property.id}
+                  href={`/properties/${property.slug}`}
+                  onClick={(e) => handleLinkClick(e, `/properties/${property.slug}`)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
-                  {link.label}
+                  {property.name}
                 </a>
               ))}
             </nav>
@@ -211,7 +204,7 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4 w-[12%]">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Socials
+              Social Media
             </h4>
             <nav className="flex flex-col gap-2">
               <a
@@ -248,8 +241,9 @@ export default function Footer() {
               </span>
             </Link>
             <p className="font-sans text-sm text-luxury-muted leading-relaxed max-w-sm">
-              Engineering, construction and real estate development. Delivering
-              infrastructure and high-value real estate assets across Nigeria.
+              Real estate development, engineering and construction.
+              Established in 1999, with a portfolio of residential, commercial
+              and infrastructure projects across Nigeria.
             </p>
             <div className="flex flex-col gap-2 mt-1">
               <a
@@ -285,14 +279,14 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Navigate
+              Navigation
             </h4>
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <a
-                  key={link.href}
+                  key={link.label}
                   href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
                   {link.label}
@@ -303,22 +297,14 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Services
+              Our Services
             </h4>
             <nav className="flex flex-col gap-2">
               {serviceLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
-                  onClick={(e) => {
-                    if (link.href.startsWith("#")) {
-                      e.preventDefault();
-                      const element = document.querySelector(link.href);
-                      if (element) {
-                        element.scrollIntoView({ behavior: "smooth" });
-                      }
-                    }
-                  }}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
                   {link.label}
@@ -329,17 +315,17 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Completed
+              Completed Developments
             </h4>
             <nav className="flex flex-col gap-2">
-              {completedDevelopments.map((link) => (
+              {completedDevelopments.map((property) => (
                 <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  key={property.id}
+                  href={`/properties/${property.slug}`}
+                  onClick={(e) => handleLinkClick(e, `/properties/${property.slug}`)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
-                  {link.label}
+                  {property.name}
                 </a>
               ))}
             </nav>
@@ -347,17 +333,17 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              In Progress
+              Ongoing Developments
             </h4>
             <nav className="flex flex-col gap-2">
-              {inProgressDevelopments.map((link) => (
+              {ongoingDevelopments.map((property) => (
                 <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleSectionScroll(e, link.href)}
+                  key={property.id}
+                  href={`/properties/${property.slug}`}
+                  onClick={(e) => handleLinkClick(e, `/properties/${property.slug}`)}
                   className="font-sans text-sm text-luxury-muted hover:text-luxury-cream transition-colors duration-300 w-fit"
                 >
-                  {link.label}
+                  {property.name}
                 </a>
               ))}
             </nav>
@@ -365,7 +351,7 @@ export default function Footer() {
 
           <div className="footer-fade-up flex flex-col gap-4">
             <h4 className="font-sans text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-medium">
-              Socials
+              Social Media
             </h4>
             <nav className="flex flex-col gap-2">
               <a
@@ -410,7 +396,7 @@ export default function Footer() {
               © {year} Onnan Unity Co. Ltd. All rights reserved.
             </p>
             <p className="font-sans text-xs text-black invisible sm:visible">
-              Engineering integrity built to endure.
+              Real Estate - Engineering - Construction
             </p>
           </div>
         </div>

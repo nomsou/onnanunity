@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  BedDouble,
-  Bath,
-  Maximize2,
   MapPin,
   ArrowRight,
   ChevronLeft,
@@ -14,6 +12,13 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { Property } from "@/types";
+import { getPropertyImages } from "@/lib/format";
+import {
+  useGalleryImages,
+  useNearViewportActivation,
+  TRANSITION_MS,
+} from "@/hooks/useGalleryImages";
+import { SUMMARY_ICONS } from "@/components/property/icons";
 
 interface PropertiesSectionProps {
   property: Property;
@@ -21,6 +26,14 @@ interface PropertiesSectionProps {
   total: number;
 }
 
+/**
+ * Homepage full-screen property section. The design, animations and overlay
+ * are unchanged. Factual information comes from the central property data
+ * source, and image loading is coordinated with navigation state: the cover
+ * image is only requested as the section approaches the viewport, and the
+ * shared gallery hook keeps the displayed image, navigation pills and counter
+ * in sync with progressive adjacent-image preloading.
+ */
 export default function PropertiesSection({
   property,
   index,
@@ -29,9 +42,15 @@ export default function PropertiesSection({
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const allImages = [property.coverImage, ...property.images];
+  const allImages = getPropertyImages(property);
+  const gallery = useGalleryImages(allImages, {
+    activation: "near-viewport",
+  });
+
+  // Download the cover image as the section approaches the viewport rather
+  // than when the homepage opens.
+  useNearViewportActivation(sectionRef, gallery.activate);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -122,30 +141,42 @@ export default function PropertiesSection({
     return () => ctx.revert();
   }, []);
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex(
-      (prev) => (prev - 1 + allImages.length) % allImages.length,
-    );
-  };
-
   return (
     <section
       ref={sectionRef}
       id={property.slug}
       className="relative w-full h-screen bg-black overflow-hidden"
+      aria-busy={gallery.pendingIndex !== null}
     >
       <div ref={contentRef} className="relative w-full h-full">
-        {/* Main Image */}
+        {/* Main image - the outgoing layer stays visible until the incoming
+            image is ready; the GSAP reveal targets the wrapper. */}
         <div className="relative w-full h-full">
-          <img
-            src={allImages[currentImageIndex]}
-            alt={property.name}
-            className="gallery-image w-full h-full object-cover transition-opacity duration-500"
-          />
+          <div className="gallery-image absolute inset-0">
+            {gallery.outgoingIndex !== null && (
+              <img
+                src={allImages[gallery.outgoingIndex]}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+            {gallery.activated && (
+              <img
+                src={allImages[gallery.displayedIndex]}
+                alt={
+                  gallery.displayedIndex === 0
+                    ? property.imageAlt ?? property.name
+                    : `${property.name} - image ${gallery.displayedIndex + 1}`
+                }
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity ease-linear motion-reduce:transition-none ${
+                  gallery.incomingVisible ? "opacity-100" : "opacity-0"
+                }`}
+                style={{ transitionDuration: `${TRANSITION_MS}ms` }}
+              />
+            )}
+          </div>
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
@@ -157,7 +188,7 @@ export default function PropertiesSection({
             <div className="flex items-center gap-3 mb-1.5 md:mb-3">
               <MapPin size={14} className="text-[#C9A96E] shrink-0" />
               <span className="font-sans text-xs uppercase tracking-widest font-medium text-[#C9A96E]">
-                {property.neighborhood}, Abuja
+                {property.location}
               </span>
             </div>
 
@@ -173,54 +204,51 @@ export default function PropertiesSection({
             </p>
 
             <div className="flex flex-wrap items-center gap-4 md:gap-6 mb-3 md:mb-6">
-              <div className="flex items-center gap-2">
-                <Maximize2 size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {property.sqm} m²
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BedDouble size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {property.beds} Beds
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Bath size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {property.baths} Baths
-                </span>
-              </div>
+              {(property.homepageSummary ?? []).map((chip) => {
+                const Icon = SUMMARY_ICONS[chip.icon];
+                return (
+                  <div key={chip.label} className="flex items-center gap-2">
+                    <Icon size={16} className="text-[#C9A96E]/80" />
+                    <span className="font-sans text-xs sm:text-sm text-white/80">
+                      {chip.label}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
-            <a
-              href="https://www.instagram.com/onnanunityco"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={`/properties/${property.slug}`}
               className="inline-flex items-center gap-3 font-sans text-xs font-medium uppercase tracking-widest text-[#C9A96E] hover:text-white transition-colors duration-300 group"
             >
-              <span>Inquire About {property.name}</span>
+              <span>More Details</span>
               <ArrowRight
                 size={14}
                 className="transition-transform duration-300 group-hover:translate-x-1.5"
               />
-            </a>
+            </Link>
           </div>
         </div>
 
         {/* Navigation Buttons */}
-        <button
-          onClick={prevImage}
-          className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
-        >
-          <ChevronLeft size={28} />
-        </button>
-        <button
-          onClick={nextImage}
-          className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
-        >
-          <ChevronRight size={28} />
-        </button>
+        {gallery.hasMultipleImages && (
+          <>
+            <button
+              onClick={gallery.previous}
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
+              aria-label="Previous image"
+            >
+              <ChevronLeft size={28} />
+            </button>
+            <button
+              onClick={gallery.next}
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
+              aria-label="Next image"
+            >
+              <ChevronRight size={28} />
+            </button>
+          </>
+        )}
 
         {/* Counter - Top right */}
         <div className="absolute top-6 right-6 z-20 flex flex-col items-end gap-2">
@@ -230,32 +258,47 @@ export default function PropertiesSection({
               {String(total).padStart(2, "0")}
             </span>
           </div>
-          {allImages.length > 1 && (
+          {gallery.hasMultipleImages && (
             <div className="bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
               <span className="font-sans text-xs tracking-[0.2em] text-white/40">
-                {String(currentImageIndex + 1).padStart(2, "0")} /{" "}
+                {String(gallery.displayedIndex + 1).padStart(2, "0")} /{" "}
                 {String(allImages.length).padStart(2, "0")}
               </span>
             </div>
           )}
         </div>
 
-        {/* Image dots */}
-        {allImages.length > 1 && (
+        {/* Image navigation pills - reflect the displayed image; a pending
+            image pulses subtly until it is ready. */}
+        {gallery.hasMultipleImages && (
           <div className="absolute bottom-[8rem] sm:bottom-[9.5rem] md:bottom-32 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 px-4">
-            {allImages.map((_, index) => (
+            {allImages.map((_, imgIndex) => (
               <button
-                key={index}
-                onClick={() => setCurrentImageIndex(index)}
+                key={imgIndex}
+                onClick={() => gallery.showImage(imgIndex)}
+                aria-label={`Go to image ${imgIndex + 1}`}
+                aria-current={
+                  imgIndex === gallery.displayedIndex ? "true" : undefined
+                }
                 className={`h-1 rounded-full transition-all duration-300 ${
-                  index === currentImageIndex
+                  imgIndex === gallery.displayedIndex
                     ? "w-6 bg-[#C9A96E]"
-                    : "w-3 bg-white/30 hover:bg-white/50"
+                    : imgIndex === gallery.pendingIndex
+                      ? "w-3 bg-[#C9A96E]/60 animate-pulse"
+                      : "w-3 bg-white/30 hover:bg-white/50"
                 }`}
-                aria-label={`Go to image ${index + 1}`}
               />
             ))}
           </div>
+        )}
+
+        {gallery.errorIndex !== null && (
+          <p
+            role="status"
+            className="absolute bottom-[6.5rem] sm:bottom-[8rem] md:bottom-24 left-1/2 -translate-x-1/2 z-20 font-sans text-[11px] text-white/60"
+          >
+            This image could not be loaded. Please try again.
+          </p>
         )}
 
         {/* Scroll indicator - matching AnchorProjectSection style */}

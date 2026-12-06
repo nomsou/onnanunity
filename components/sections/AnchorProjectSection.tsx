@@ -1,49 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  BedDouble,
-  Bath,
-  Maximize2,
   MapPin,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
 } from "lucide-react";
+import { getAnchorProperty } from "@/lib/properties";
+import { getPropertyImages } from "@/lib/format";
+import { useGalleryImages, TRANSITION_MS } from "@/hooks/useGalleryImages";
+import { SUMMARY_ICONS } from "@/components/property/icons";
 
-const MADEIRA = {
-  name: "The Madeira",
-  tagline: "Hospitality • Serviced Apartments",
-  description:
-    "The Madeira represents the pinnacle of Onnan Unity's commitment to excellence. " +
-    "This anchor development sets a new benchmark for premium living in Abuja, " +
-    "featuring unparalleled craftsmanship, prime location, and world-class amenities. " +
-    "Every detail has been meticulously curated to offer residents an extraordinary " +
-    "living experience that redefines luxury.",
-  neighborhood: "Maitama",
-  beds: 6,
-  baths: 5,
-  sqm: 604,
-  images: [
-    "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80",
-    "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80",
-    "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1920&q=80",
-    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
-    "https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1920&q=80",
-    "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1920&q=80",
-  ],
-};
+/**
+ * The Madeira - opening development of the homepage.
+ * The design and animations are unchanged; all factual information now comes
+ * from the central property data source and the gallery uses the shared
+ * preloading and transition behaviour.
+ */
+
+const SUMMARY_CHIPS = [
+  { icon: "area" as const, label: "150–777 m²" },
+  { icon: "units" as const, label: "Two- and three-bedroom apartments" },
+  { icon: "units" as const, label: "Penthouses" },
+];
 
 export default function AnchorProjectSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const allImages = MADEIRA.images;
+  const madeira = getAnchorProperty();
+  const allImages = getPropertyImages(madeira);
+  const gallery = useGalleryImages(allImages);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -134,16 +127,6 @@ export default function AnchorProjectSection() {
     return () => ctx.revert();
   }, []);
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex(
-      (prev) => (prev - 1 + allImages.length) % allImages.length,
-    );
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -151,12 +134,30 @@ export default function AnchorProjectSection() {
       className="relative w-full h-screen bg-black overflow-hidden"
     >
       <div ref={contentRef} className="relative w-full h-full">
+        {/* Main image - two overlapping layers keep the outgoing image visible
+            until the incoming image has loaded and decoded. The GSAP reveal
+            animation targets the .gallery-image wrapper so its inline styles
+            never conflict with the crossfade. */}
         <div className="relative w-full h-full">
-          <img
-            src={allImages[currentImageIndex]}
-            alt="The Madeira"
-            className="gallery-image w-full h-full object-cover transition-opacity duration-500"
-          />
+          <div className="gallery-image absolute inset-0">
+            {gallery.outgoingIndex !== null && (
+              <img
+                src={allImages[gallery.outgoingIndex]}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+            <img
+              src={allImages[gallery.displayedIndex]}
+              alt={madeira.imageAlt ?? madeira.name}
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity ease-linear motion-reduce:transition-none ${
+                gallery.incomingVisible ? "opacity-100" : "opacity-0"
+              }`}
+              style={{ transitionDuration: `${TRANSITION_MS}ms` }}
+            />
+          </div>
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
@@ -167,7 +168,7 @@ export default function AnchorProjectSection() {
             <div className="flex items-center gap-3 mb-1.5 md:mb-3">
               <MapPin size={14} className="text-[#C9A96E] shrink-0" />
               <span className="font-sans text-xs uppercase tracking-widest font-medium text-[#C9A96E]">
-                {MADEIRA.neighborhood}, Abuja
+                {madeira.location}
               </span>
             </div>
 
@@ -175,77 +176,86 @@ export default function AnchorProjectSection() {
               className="font-display font-light text-white leading-tight mb-1.5 md:mb-4"
               style={{ fontSize: "clamp(2rem, 6vw, 5rem)" }}
             >
-              {MADEIRA.name}
+              {madeira.name}
             </h2>
 
             <p className="font-sans text-white/70 font-light leading-relaxed mb-3 md:mb-6 max-w-xl text-xs sm:text-sm md:text-base">
-              {MADEIRA.tagline}
+              {madeira.tagline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 md:gap-6 mb-3 md:mb-6">
-              <div className="flex items-center gap-2">
-                <Maximize2 size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {MADEIRA.sqm} m²
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BedDouble size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {MADEIRA.beds} Beds
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Bath size={16} className="text-[#C9A96E]/80" />
-                <span className="font-sans text-xs sm:text-sm text-white/80">
-                  {MADEIRA.baths} Baths
-                </span>
-              </div>
+              {SUMMARY_CHIPS.map((chip) => {
+                const Icon = SUMMARY_ICONS[chip.icon];
+                return (
+                  <div key={chip.label} className="flex items-center gap-2">
+                    <Icon size={16} className="text-[#C9A96E]/80" />
+                    <span className="font-sans text-xs sm:text-sm text-white/80">
+                      {chip.label}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
-            <a
-              href="https://www.instagram.com/onnanunityco"
+            <Link
+              href={`/properties/${madeira.slug}`}
               className="inline-flex items-center gap-3 font-sans text-xs font-medium uppercase tracking-widest text-[#C9A96E] hover:text-white transition-colors duration-300 group"
             >
-              <span>Enquire About The Madeira</span>
+              <span>More Details</span>
               <ArrowRight
                 size={14}
                 className="transition-transform duration-300 group-hover:translate-x-1.5"
               />
-            </a>
+            </Link>
           </div>
         </div>
 
-        <button
-          onClick={prevImage}
-          className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
-          aria-label="Previous image"
-        >
-          <ChevronLeft size={28} />
-        </button>
-        <button
-          onClick={nextImage}
-          className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
-          aria-label="Next image"
-        >
-          <ChevronRight size={28} />
-        </button>
+        {gallery.hasMultipleImages && (
+          <>
+            <button
+              onClick={gallery.previous}
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
+              aria-label="Previous image"
+            >
+              <ChevronLeft size={28} />
+            </button>
+            <button
+              onClick={gallery.next}
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 text-white p-4 rounded-full transition-all duration-300 border border-white/10 hover:border-[#C9A96E]/30 backdrop-blur-sm"
+              aria-label="Next image"
+            >
+              <ChevronRight size={28} />
+            </button>
 
-        {allImages.length > 1 && (
-          <div className="absolute bottom-[8rem] sm:bottom-[9.5rem] md:bottom-32 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 px-4">
-            {allImages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentImageIndex(index)}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  index === currentImageIndex
-                    ? "w-6 bg-[#C9A96E]"
-                    : "w-3 bg-white/30 hover:bg-white/50"
-                }`}
-                aria-label={`Go to image ${index + 1}`}
-              />
-            ))}
-          </div>
+            {/* Navigation pills reflect the DISPLAYED image; a pending image
+                pulses subtly until it is ready. */}
+            <div className="absolute bottom-[8rem] sm:bottom-[9.5rem] md:bottom-32 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 px-4">
+              {allImages.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => gallery.showImage(index)}
+                  aria-label={`Go to image ${index + 1}`}
+                  aria-current={index === gallery.displayedIndex ? "true" : undefined}
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    index === gallery.displayedIndex
+                      ? "w-6 bg-[#C9A96E]"
+                      : index === gallery.pendingIndex
+                        ? "w-3 bg-[#C9A96E]/60 animate-pulse"
+                        : "w-3 bg-white/30 hover:bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {gallery.errorIndex !== null && (
+          <p
+            role="status"
+            className="absolute bottom-[6.5rem] sm:bottom-[8rem] md:bottom-24 left-1/2 -translate-x-1/2 z-20 font-sans text-[11px] text-white/60"
+          >
+            This image could not be loaded. Please try again.
+          </p>
         )}
 
         <div

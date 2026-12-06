@@ -5,6 +5,12 @@ const nextConfig = {
     deviceSizes: [390, 640, 750, 828, 1080, 1200, 1920, 2560],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 31536000,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
   },
 
   compiler: {
@@ -53,26 +59,26 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      { source: "/about.html", destination: "/about", permanent: true },
+      { source: "/about.html", destination: "/", permanent: true },
       {
         source: "/properties-right-side-bar.html",
-        destination: "/portfolio",
+        destination: "/",
         permanent: true,
       },
       {
         source: "/properties-list-right-side-bar.html",
-        destination: "/portfolio",
+        destination: "/",
         permanent: true,
       },
       {
         source: "/single-service.html",
-        destination: "/services",
+        destination: "/engineering-services",
         permanent: true,
       },
       { source: "/contact-us.html", destination: "/contact", permanent: true },
       {
         source: "/properties-v2.html",
-        destination: "/portfolio",
+        destination: "/",
         permanent: true,
       },
     ];

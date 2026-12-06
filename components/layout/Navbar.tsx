@@ -2,25 +2,32 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { Menu, X, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getProperties } from "@/utils/propertyutils";
+import { getPortfolioProperties } from "@/lib/properties";
+import { useSectionNavigation } from "@/hooks/useSectionNavigation";
 
+/**
+ * Shared navigation across the whole website (homepage, property details
+ * pages and engineering services). Homepage anchor links resolve from any
+ * route: on other pages they first navigate to the homepage and then scroll
+ * to the requested section.
+ */
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
-  const [mobileServicesDropdownOpen, setMobileServicesDropdownOpen] =
-    useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const servicesDropdownRef = useRef<HTMLDivElement>(null);
 
-  const properties = getProperties();
+  const navigate = useSectionNavigation();
+  const pathname = usePathname();
+
+  const properties = getPortfolioProperties();
 
   const links = [
     { label: "The Madeira", href: "#anchor" },
@@ -30,26 +37,23 @@ export default function Navbar() {
       dropdown: true,
       items: properties.map((p) => ({ label: p.name, href: `#${p.slug}` })),
     },
-    {
-      label: "Services",
-      href: "#services",
-      dropdown: true,
-      items: [
-        { label: "Real Estate Development", href: "/" },
-        { label: "Engineering Services", href: "/engineering-services" },
-      ],
-    },
+    { label: "Engineering Services", href: "/engineering-services" },
     { label: "About", href: "#mission" },
-    { label: "Contact", href: "#footer" },
+    { label: "Contact", href: "/contact" },
   ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    const frame = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pathname]);
 
-  // Close dropdowns on click outside (desktop)
+  // Close dropdown on click outside (desktop)
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -57,12 +61,6 @@ export default function Navbar() {
         !dropdownRef.current.contains(e.target as Node)
       ) {
         setDropdownOpen(false);
-      }
-      if (
-        servicesDropdownRef.current &&
-        !servicesDropdownRef.current.contains(e.target as Node)
-      ) {
-        setServicesDropdownOpen(false);
       }
     };
     document.addEventListener("click", handleClickOutside);
@@ -89,51 +87,36 @@ export default function Navbar() {
         duration: 0.4,
         ease: "power3.in",
       });
-      // Reset mobile dropdowns when closing menu
-      setMobileDropdownOpen(false);
-      setMobileServicesDropdownOpen(false);
     }
   }, [mobileOpen]);
 
-  const handleScrollTo = (e: React.MouseEvent, target: string) => {
-    e.preventDefault();
-
-    // If it's a URL path (not a hash), use window.location
-    if (!target.startsWith("#")) {
-      window.location.href = target;
-      return;
+  const toggleMenu = () => {
+    const next = !mobileOpen;
+    setMobileOpen(next);
+    if (!next) {
+      // Reset mobile dropdowns when closing the menu
+      setMobileDropdownOpen(false);
     }
+  };
 
+  const closeMenus = () => {
     setMobileOpen(false);
     setDropdownOpen(false);
-    setServicesDropdownOpen(false);
     setMobileDropdownOpen(false);
-    setMobileServicesDropdownOpen(false);
-    const element = document.querySelector(target);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+  };
+
+  const handleScrollTo = (e: React.MouseEvent, target: string) => {
+    e.preventDefault();
+    closeMenus();
+    navigate(target);
   };
 
   const handleMobileItemClick = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-
-    // If it's a URL path (not a hash), use window.location
-    if (!href.startsWith("#")) {
-      window.location.href = href;
-      return;
-    }
-
-    setMobileOpen(false);
-    setMobileDropdownOpen(false);
-    setMobileServicesDropdownOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    handleScrollTo(e, href);
   };
 
-  const useTransparent = !scrolled;
+  const hasImageHero = pathname === "/" || pathname.startsWith("/properties/");
+  const useTransparent = hasImageHero && !scrolled;
 
   return (
     <>
@@ -186,23 +169,9 @@ export default function Navbar() {
             {links.map((link) => (
               <div key={link.label} className="relative group">
                 {link.dropdown ? (
-                  <div
-                    ref={
-                      link.label === "Portfolio"
-                        ? dropdownRef
-                        : servicesDropdownRef
-                    }
-                  >
+                  <div ref={dropdownRef}>
                     <button
-                      onClick={() => {
-                        if (link.label === "Portfolio") {
-                          setDropdownOpen(!dropdownOpen);
-                          setServicesDropdownOpen(false);
-                        } else if (link.label === "Services") {
-                          setServicesDropdownOpen(!servicesDropdownOpen);
-                          setDropdownOpen(false);
-                        }
-                      }}
+                      onClick={() => setDropdownOpen(!dropdownOpen)}
                       className={cn(
                         "font-sans text-[11px] tracking-widest uppercase transition-colors relative py-2 flex items-center gap-1",
                         useTransparent
@@ -214,17 +183,13 @@ export default function Navbar() {
                       <ChevronDown
                         size={12}
                         className={`transition-transform duration-200 ${
-                          (link.label === "Portfolio" && dropdownOpen) ||
-                          (link.label === "Services" && servicesDropdownOpen)
-                            ? "rotate-180"
-                            : ""
+                          dropdownOpen ? "rotate-180" : ""
                         }`}
                       />
                     </button>
 
                     {/* Dropdown Menu */}
-                    {(link.label === "Portfolio" && dropdownOpen) ||
-                    (link.label === "Services" && servicesDropdownOpen) ? (
+                    {dropdownOpen ? (
                       <div className="absolute top-full left-0 mt-2 bg-white shadow-lg border border-border-custom min-w-[200px] py-2 z-50">
                         {link.items.map(
                           (item: { label: string; href: string }) => (
@@ -233,26 +198,8 @@ export default function Navbar() {
                               href={item.href}
                               onClick={(e) => {
                                 e.preventDefault();
-                                if (link.label === "Portfolio") {
-                                  setDropdownOpen(false);
-                                } else if (link.label === "Services") {
-                                  setServicesDropdownOpen(false);
-                                }
-
-                                // If it's a URL path (not a hash), use window.location
-                                if (!item.href.startsWith("#")) {
-                                  window.location.href = item.href;
-                                  return;
-                                }
-
-                                const element = document.querySelector(
-                                  item.href,
-                                );
-                                if (element) {
-                                  element.scrollIntoView({
-                                    behavior: "smooth",
-                                  });
-                                }
+                                setDropdownOpen(false);
+                                navigate(item.href);
                               }}
                               className="block px-4 py-2 text-sm text-neutral-700 hover:bg-luxury-charcoal hover:text-luxury-gold transition-colors font-sans"
                             >
@@ -283,10 +230,8 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden lg:block">
-            <a
-              href="https://www.instagram.com/onnanunityco"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/contact"
               className={cn(
                 "inline-flex items-center justify-center border font-sans font-medium tracking-widest uppercase text-[10px] px-5 py-2.5 transition-all duration-300",
                 useTransparent
@@ -294,8 +239,8 @@ export default function Navbar() {
                   : "border-luxury-gold text-luxury-gold hover:bg-luxury-gold hover:text-white",
               )}
             >
-              Inquire Now
-            </a>
+              Enquire Now
+            </Link>
           </div>
 
           <button
@@ -305,7 +250,7 @@ export default function Navbar() {
                 ? "text-white hover:text-luxury-gold"
                 : "text-neutral-900 hover:text-luxury-gold",
             )}
-            onClick={() => setMobileOpen(!mobileOpen)}
+            onClick={toggleMenu}
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -323,28 +268,16 @@ export default function Navbar() {
               {link.dropdown ? (
                 <div className="w-full">
                   <button
-                    onClick={() => {
-                      if (link.label === "Portfolio") {
-                        setMobileDropdownOpen(!mobileDropdownOpen);
-                        setMobileServicesDropdownOpen(false);
-                      } else if (link.label === "Services") {
-                        setMobileServicesDropdownOpen(
-                          !mobileServicesDropdownOpen,
-                        );
-                        setMobileDropdownOpen(false);
-                      }
-                    }}
+                    onClick={() =>
+                      setMobileDropdownOpen(!mobileDropdownOpen)
+                    }
                     className="mob-link flex items-center justify-between w-full font-display text-3xl font-light py-3 border-b border-border-custom text-luxury-cream hover:text-luxury-gold transition-colors opacity-0"
                   >
                     <span>{link.label}</span>
                     <ChevronRight
                       size={20}
                       className={`transition-transform duration-300 ${
-                        (link.label === "Portfolio" && mobileDropdownOpen) ||
-                        (link.label === "Services" &&
-                          mobileServicesDropdownOpen)
-                          ? "rotate-90"
-                          : ""
+                        mobileDropdownOpen ? "rotate-90" : ""
                       }`}
                     />
                   </button>
@@ -352,8 +285,7 @@ export default function Navbar() {
                   {/* Mobile Dropdown Items */}
                   <div
                     className={`overflow-hidden transition-all duration-300 ${
-                      (link.label === "Portfolio" && mobileDropdownOpen) ||
-                      (link.label === "Services" && mobileServicesDropdownOpen)
+                      mobileDropdownOpen
                         ? "max-h-[600px] opacity-100"
                         : "max-h-0 opacity-0"
                     }`}
@@ -386,15 +318,13 @@ export default function Navbar() {
             </div>
           ))}
 
-          <a
-            href="https://www.instagram.com/onnanunityco"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/contact"
             onClick={() => setMobileOpen(false)}
             className="mob-link border border-luxury-gold text-luxury-gold text-xs font-sans font-medium tracking-widest uppercase py-3.5 text-center mt-6 hover:bg-luxury-gold hover:text-luxury-charcoal transition-colors opacity-0"
           >
-            Inquire Now
-          </a>
+            Enquire Now
+          </Link>
         </nav>
       </div>
     </>
