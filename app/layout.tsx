@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico" },
   other: { "page-type": "service", "site-kind": "other" },
 };
-export const viewport: Viewport = { themeColor: "#4B2222" };
+export const viewport: Viewport = { themeColor: "#603030" };
 export default function RootLayout({
   children,
 }: {

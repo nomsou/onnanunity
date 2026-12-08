@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       "Engineering, construction and real estate development in Nigeria.",
     background_color: "#FAF9F6",
-    theme_color: "#4B2222",
+    theme_color: "#603030",
     icons: [
       { src: "/images/brand/logo.svg", sizes: "700x135", type: "image/svg+xml" },
     ],

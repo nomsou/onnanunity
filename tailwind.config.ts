@@ -4,8 +4,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        coffee: "#4B2222",
-        cocoa: "#6F272A",
+        coffee: "#603030",
+        cocoa: "#803C40",
         amber: "#F79633",
         paper: "#FAF9F6",
       },
