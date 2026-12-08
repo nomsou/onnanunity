@@ -236,11 +236,14 @@ p {
   display: inline-flex;
   align-items: center;
   padding: 6px 8px;
-  background: var(--paper);
 }
 .brand img {
   width: 100%;
   height: auto;
+}
+.site-header.overlay .brand img,
+.footer .brand img {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 85%));
 }
 .header-row nav {
   display: flex;

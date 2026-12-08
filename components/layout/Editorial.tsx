@@ -17,7 +17,7 @@ export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Onnan Unity home">
       <Image
-        src="/images/brand/logo.png"
+        src="/images/brand/logo.svg"
         width={700}
         height={135}
         alt="Onnan Unity"
