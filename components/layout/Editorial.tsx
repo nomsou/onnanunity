@@ -176,7 +176,7 @@ export function ProjectCard({
               </ul>
             )}
             <span className="details-link">
-              More details <span aria-hidden>↗</span>
+              More details <ArrowUpRight size={16} aria-hidden="true" />
             </span>
           </>
         )}

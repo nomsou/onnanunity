@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navigation } from "@/lib/company";
 import { Brand, Action } from "./Editorial";
 
@@ -92,7 +92,7 @@ function Header({ pathname }: { pathname: string }) {
             href="/contact"
             onClick={() => setOpen(false)}
           >
-            Enquire now ↗
+            Enquire now <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </nav>
         <Action href="/contact">Enquire now</Action>
