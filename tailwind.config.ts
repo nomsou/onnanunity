@@ -9,7 +9,7 @@ const config: Config = {
         amber: "#F79633",
         paper: "#FAF9F6",
       },
-      fontFamily: { sans: ["Work Sans", "Arial", "sans-serif"] },
+      fontFamily: { sans: ["Instrument Sans", "Arial", "sans-serif"] },
     },
   },
   plugins: [],

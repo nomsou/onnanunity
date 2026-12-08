@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: "Work Sans";
-  src: url("/fonts/work-sans-latin.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
@@ -24,7 +24,7 @@
   --accent: var(--cocoa);
   --line: #d7d2cf;
   --head: 88px;
-  --font-display: "Work Sans", Arial, sans-serif;
+  --font-display: "Instrument Sans", Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
