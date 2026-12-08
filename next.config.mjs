@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
-    deviceSizes: [390, 640, 750, 828, 1080, 1200, 1920, 2560],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    formats: ["image/webp", "image/avif"],
+    deviceSizes: [390, 640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2240, 2560],
+    imageSizes: [16, 32, 48, 64, 96, 128, 192, 256, 320, 384],
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {
@@ -58,6 +58,7 @@ const nextConfig = {
 
   async redirects() {
     return [
+      { source: "/engineering", destination: "/engineering-services", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/about.html", destination: "/", permanent: true },
       {

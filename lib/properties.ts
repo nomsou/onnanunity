@@ -29,17 +29,17 @@ export const properties: Property[] = [
     neighborhood: "Maitama",
     plotAddress: "Plot 3381",
     siteArea: 5000,
-    coverImage:
-      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80",
+    coverImage: "/images/properties/the-madeira/the-madeira-1.webp",
     images: [
+      "/images/properties/the-madeira/the-madeira-2.webp",
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=80",
       "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1920&q=80",
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
       "https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1920&q=80",
       "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1920&q=80",
     ],
-    imageAlt:
-      "The Madeira, hospitality-inspired residences in Maitama, Abuja",
+    imageAlt: "The Madeira, hospitality-inspired residences in Maitama, Abuja",
     status: "Under Construction",
     unitMix: [
       "Two-bedroom apartments",
@@ -117,13 +117,14 @@ export const properties: Property[] = [
     plotAddress: "Plot 9",
     siteArea: 3400,
     plotArea: 800,
-    coverImage: "/images/properties/askia-i/cover.jpg",
+    coverImage: "/images/properties/askia-i/askia-i-1.webp",
     images: [
-      "/images/properties/askia-i/gallery-1.jpg",
-      "/images/properties/askia-i/gallery-2.jpg",
-      "/images/properties/askia-i/gallery-3.jpg",
-      "/images/properties/askia-i/gallery-4.jpg",
-      "/images/properties/askia-i/gallery-5.jpg",
+      "/images/properties/askia-i/askia-i-2.webp",
+      "/images/properties/askia-i/askia-i-3.webp",
+      "/images/properties/askia-i/askia-i-4.webp",
+      "/images/properties/askia-i/askia-i-5.webp",
+      "/images/properties/askia-i/askia-i-6.webp",
+      "/images/properties/askia-i/askia-i-7.webp",
     ],
     imageAlt:
       "Askia Villas I, five-bedroom detached residences in Katampe Extension, Abuja",
@@ -148,11 +149,11 @@ export const properties: Property[] = [
       description:
         "Explore Askia Villas I, a collection of four five-bedroom detached residences with private rooftop terraces in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "430 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "3",
@@ -167,12 +168,14 @@ isFeatured: true,
     neighborhood: "Katampe Extension",
     plotAddress: "Plot 1125",
     siteArea: 1200,
-    coverImage: "/images/properties/askia-ii/cover.jpg",
+    coverImage: "/images/properties/askia-ii/askia-ii-1.webp",
     images: [
-      "/images/properties/askia-ii/gallery-1.jpg",
-      "/images/properties/askia-ii/gallery-2.jpg",
-      "/images/properties/askia-ii/gallery-3.jpg",
-      "/images/properties/askia-ii/gallery-4.jpg",
+      "/images/properties/askia-ii/askia-ii-2.webp",
+      "/images/properties/askia-ii/askia-ii-3.webp",
+      "/images/properties/askia-ii/askia-ii-4.webp",
+      "/images/properties/askia-ii/askia-ii-5.webp",
+      "/images/properties/askia-ii/askia-ii-6.webp",
+      "/images/properties/askia-ii/askia-ii-7.webp",
     ],
     imageAlt:
       "Askia Villas II, five-bedroom terrace homes in Katampe Extension, Abuja",
@@ -197,11 +200,11 @@ isFeatured: true,
       description:
         "Discover four five-bedroom terrace homes with separate family lounges and private rooftop terraces in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "368 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "4",
@@ -220,8 +223,8 @@ isFeatured: true,
     // plot requires confirmation.
     siteArea: 2300,
     plotArea: 700,
-    coverImage: "/images/properties/gana-villas/cover.jpg",
-    images: [],
+    coverImage: "/images/properties/gana-villas/gana-villas-1.webp",
+    images: ["/images/properties/gana-villas/gana-villas-2.webp"],
     imageAlt:
       "Gana Villas, five-bedroom detached residences in Katampe Extension, Abuja",
     status: "Completed",
@@ -245,11 +248,11 @@ isFeatured: true,
       description:
         "Explore Gana Villas, a development of five-bedroom detached homes with separate family and reception areas in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "480 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "5",
@@ -265,11 +268,13 @@ isFeatured: true,
     plotAddress: "Plot 52",
     siteArea: 4500,
     plotArea: 700,
-    coverImage: "/images/properties/mansa/cover.jpg",
+    coverImage: "/images/properties/mansa-villas/mansa-villas-1.webp",
     images: [
-      "/images/properties/mansa/gallery-1.jpg",
-      "/images/properties/mansa/gallery-2.jpg",
-      "/images/properties/mansa/gallery-3.jpg",
+      "/images/properties/mansa-villas/mansa-villas-2.webp",
+      "/images/properties/mansa-villas/mansa-villas-3.webp",
+      "/images/properties/mansa-villas/mansa-villas-4.webp",
+      "/images/properties/mansa-villas/mansa-villas-5.webp",
+      "/images/properties/mansa-villas/mansa-villas-6.webp",
     ],
     imageAlt:
       "Mansa Villas, five-bedroom detached residences in Katampe Extension, Abuja",
@@ -294,11 +299,11 @@ isFeatured: true,
       description:
         "Discover six five-bedroom detached residences with generous interiors and rooftop terraces in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "480 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "6",
@@ -316,11 +321,12 @@ isFeatured: true,
     // residential plot is consistent with the project specification but is
     // flagged for confirmation.
     plotArea: 650,
-    coverImage: "/images/properties/samori/cover.jpg",
+    coverImage: "/images/properties/samori-villas/samori-villas-1.webp",
     images: [
-      "/images/properties/samori/gallery-1.jpg",
-      "/images/properties/samori/gallery-2.jpg",
-      "/images/properties/samori/gallery-3.jpg",
+      "/images/properties/samori-villas/samori-villas-2.webp",
+      "/images/properties/samori-villas/samori-villas-3.webp",
+      "/images/properties/samori-villas/samori-villas-4.webp",
+      "/images/properties/samori-villas/samori-villas-5.webp",
     ],
     imageAlt:
       "Samori Villas, seven contemporary detached residences in Katampe Extension, Abuja",
@@ -345,11 +351,11 @@ isFeatured: true,
       description:
         "Explore Samori Villas, a private collection of seven five-bedroom detached homes in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "450 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "7",
@@ -362,10 +368,11 @@ isFeatured: true,
     propertyType: "Villa",
     location: "Katampe Extension, Abuja",
     neighborhood: "Katampe Extension",
-    coverImage: "/images/properties/sonni/cover.jpg",
+    coverImage: "/images/properties/sonni-villas/sonni-villas-1.webp",
     images: [
-      "/images/properties/sonni/gallery-1.jpg",
-      "/images/properties/sonni/gallery-2.jpg",
+      "/images/properties/sonni-villas/sonni-villas-2.webp",
+      "/images/properties/sonni-villas/sonni-villas-3.webp",
+      "/images/properties/sonni-villas/sonni-villas-4.webp",
     ],
     imageAlt:
       "Sonni Villas, a residential development in Katampe Extension, Abuja",
@@ -378,10 +385,8 @@ isFeatured: true,
       description:
         "Explore Sonni Villas, a residential development completed in 2023 in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
-      { icon: "status", label: "Completed in 2023" },
-    ],
-isFeatured: true,
+    homepageSummary: [{ icon: "status", label: "Completed in 2023" }],
+    isFeatured: true,
   },
   {
     id: "8",
@@ -396,13 +401,13 @@ isFeatured: true,
     neighborhood: "Jahi",
     plotAddress: "Plot 690",
     plotArea: 1500,
-    coverImage: "/images/properties/embe-terraces/cover.png",
+    coverImage: "/images/properties/embee-terraces/embee-terraces-1.webp",
     images: [
-      "/images/properties/embe-terraces/gallery-1.png",
-      "/images/properties/embe-terraces/gallery-2.png",
+      "/images/properties/embee-terraces/embee-terraces-2.webp",
+      "/images/properties/embee-terraces/embee-terraces-3.webp",
+      "/images/properties/embee-terraces/embee-terraces-4.webp",
     ],
-    imageAlt:
-      "Embee Terraces, five-bedroom family homes in Jahi, Abuja",
+    imageAlt: "Embee Terraces, five-bedroom family homes in Jahi, Abuja",
     status: "Completed",
     completionYear: 2024,
     specifications: [
@@ -424,11 +429,11 @@ isFeatured: true,
       description:
         "Discover five-bedroom family terraces with generous living spaces and private upper-floor terraces in Jahi, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "350 m²" },
       { icon: "bedrooms", label: "Five bedrooms" },
     ],
-isFeatured: true,
+    isFeatured: true,
   },
   {
     id: "9",
@@ -443,13 +448,13 @@ isFeatured: true,
     neighborhood: "Maitama",
     plotAddress: "Plot 2805",
     plotArea: 1500,
-    coverImage:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
+    coverImage: "/images/properties/ganges-heights/ganges-heights-1.webp",
     images: [
+      "/images/properties/ganges-heights/ganges-heights-2.webp",
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
       "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=80",
     ],
-    imageAlt:
-      "Ganges Heights, contemporary apartments in Maitama, Abuja",
+    imageAlt: "Ganges Heights, contemporary apartments in Maitama, Abuja",
     status: "Under Construction",
     unitMix: ["Two-bedroom apartments", "Three-bedroom apartments"],
     specifications: [
@@ -489,11 +494,11 @@ isFeatured: true,
       description:
         "Explore two- and three-bedroom apartments with private balconies, swimming pool and wellness facilities in Maitama, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "220–265 m²" },
       { icon: "units", label: "Two- and three-bedroom apartments" },
     ],
-isFeatured: false,
+    isFeatured: false,
   },
   {
     id: "10",
@@ -506,9 +511,10 @@ isFeatured: false,
     propertyType: "Commercial",
     location: "Wuse 2, Abuja",
     neighborhood: "Wuse 2",
-    coverImage:
-      "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=80",
+    coverImage: "/images/properties/bangui-place/bangui-place-1.webp",
     images: [
+      "/images/properties/bangui-place/bangui-place-2.webp",
+      "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=80",
       "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1920&q=80",
     ],
     imageAlt: "Bangui Place, a commercial development in Wuse 2, Abuja",
@@ -520,10 +526,8 @@ isFeatured: false,
       description:
         "Discover Bangui Place, Onnan Unity's commercial development in Wuse 2, Abuja.",
     },
-        homepageSummary: [
-      { icon: "type", label: "Commercial development" },
-    ],
-isFeatured: false,
+    homepageSummary: [{ icon: "type", label: "Commercial development" }],
+    isFeatured: false,
   },
   {
     id: "11",
@@ -537,12 +541,13 @@ isFeatured: false,
     location: "Guzape, Abuja",
     neighborhood: "Guzape",
     coverImage:
-      "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1920&q=80",
+      "/images/properties/neo-classic-villas/neo-classic-villas-1.webp",
     images: [
+      "/images/properties/neo-classic-villas/neo-classic-villas-2.webp",
+      "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1920&q=80",
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1920&q=80",
     ],
-    imageAlt:
-      "Neo-Classic Villas, a residential development in Guzape, Abuja",
+    imageAlt: "Neo-Classic Villas, a residential development in Guzape, Abuja",
     status: "Under Construction",
     // Further property specifications require confirmation and are omitted.
     seo: {
@@ -565,9 +570,10 @@ isFeatured: false,
     neighborhood: "Maitama",
     plotAddress: "Plot 2565",
     plotArea: 2400,
-    coverImage:
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1920&q=80",
+    coverImage: "/images/properties/elbe-vista/elbe-vista-1.webp",
     images: [
+      "/images/properties/elbe-vista/elbe-vista-2.webp",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1920&q=80",
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80",
     ],
     imageAlt:
@@ -575,11 +581,7 @@ isFeatured: false,
     status: "Under Construction",
     constructionStage: "Finishing Stage",
     expectedCompletionYear: 2026,
-    unitMix: [
-      "Four-bedroom terraces",
-      "Three-bedroom apartments",
-      "Penthouse",
-    ],
+    unitMix: ["Four-bedroom terraces", "Three-bedroom apartments", "Penthouse"],
     specifications: [
       {
         name: "Four-Bedroom Terraces",
@@ -623,11 +625,11 @@ isFeatured: false,
       description:
         "Discover Elbe Vista, a private collection of four-bedroom terraces, three-bedroom apartments and a penthouse in Maitama, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "240–385 m²" },
       { icon: "units", label: "Apartments, terraces and penthouse" },
     ],
-isFeatured: false,
+    isFeatured: false,
   },
   {
     id: "13",
@@ -642,9 +644,10 @@ isFeatured: false,
     neighborhood: "Katampe Extension",
     plotAddress: "Plots 211/212",
     plotArea: 500,
-    coverImage:
-      "https://images.unsplash.com/photo-1616137466211-f939a420be84?w=1920&q=80",
+    coverImage: "/images/properties/ziva-villas/ziva-villas-1.webp",
     images: [
+      "/images/properties/ziva-villas/ziva-villas-2.webp",
+      "https://images.unsplash.com/photo-1616137466211-f939a420be84?w=1920&q=80",
       "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=80",
     ],
     imageAlt:
@@ -671,11 +674,11 @@ isFeatured: false,
       description:
         "Explore six-bedroom detached residences with spacious interiors and rooftop terraces in Katampe Extension, Abuja.",
     },
-        homepageSummary: [
+    homepageSummary: [
       { icon: "area", label: "500 m²" },
       { icon: "bedrooms", label: "Six bedrooms" },
     ],
-isFeatured: false,
+    isFeatured: false,
   },
 ];
 
