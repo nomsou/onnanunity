@@ -21,11 +21,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *   navigation or desynchronise the navigation indicators.
  */
 
-const TRANSITION_MS = 500;
-const NEIGHBOUR_PRELOAD_DELAY_MS = 1200;
+const TRANSITION_MS = 260;
+const NEIGHBOUR_PRELOAD_DELAY_MS = 120;
 const MAX_CONCURRENT_PRELOADS = 2;
 
 export interface UseGalleryOptions {
+  /** Responsive candidates also used by the visible gallery image. */
+  sources?: Record<string, { srcSet?: string; sizes?: string }>;
   /**
    * "immediate" activates the initial image straight away (above-the-fold
    * galleries such as The Madeira).
@@ -64,7 +66,11 @@ export function useGalleryImages(
   images: string[],
   options: UseGalleryOptions = {},
 ): GalleryState {
-  const { activation = "immediate", preloadNeighbours = true } = options;
+  const {
+    activation = "immediate",
+    preloadNeighbours = true,
+    sources,
+  } = options;
 
   const [displayedIndex, setDisplayedIndex] = useState(0);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
@@ -76,7 +82,11 @@ export function useGalleryImages(
   // Refs mirror state for stable callbacks (avoids stale closures).
   const displayedIndexRef = useRef(0);
   const requestIdRef = useRef(0);
+  const targetRef = useRef(0);
   const mountedRef = useRef(true);
+  const pendingLoads = useRef(
+    new Map<string, { image: HTMLImageElement; ready: Promise<void> }>(),
+  );
   const loadedUrlsRef = useRef<Set<string>>(new Set());
   const outgoingTimerRef = useRef<number | null>(null);
   const neighbourTimerRef = useRef<number | null>(null);
@@ -104,30 +114,46 @@ export function useGalleryImages(
   }, []);
 
   /** Load and decode one image; resolves once it is ready to paint instantly. */
-  const prepareImage = useCallback((src: string): Promise<void> => {
-    if (loadedUrlsRef.current.has(src)) return Promise.resolve();
-    return new Promise<void>((resolve, reject) => {
+  const prepareImage = useCallback(
+    (src: string, priority: "high" | "low" = "high"): Promise<void> => {
+      if (loadedUrlsRef.current.has(src)) return Promise.resolve();
+      const existing = pendingLoads.current.get(src);
+      if (existing) {
+        if (priority === "high") existing.image.fetchPriority = priority;
+        return existing.ready;
+      }
       const img = new Image();
-      img.decoding = "async";
-      const loaded = new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej(new Error(`Image failed to load: ${src}`));
-      });
-      img.src = src;
-      // decode() resolves once the image is ready to be painted without a
-      // further decoding delay; fall back to the load event if unsupported.
-      const decoded =
-        typeof img.decode === "function"
-          ? img.decode().catch(() => loaded)
-          : loaded;
-      Promise.all([loaded, decoded])
-        .then(() => {
-          loadedUrlsRef.current.add(src);
-          resolve();
-        })
-        .catch(reject);
-    });
-  }, []);
+      img.fetchPriority = priority;
+      const ready = new Promise<void>((resolve, reject) => {
+        img.decoding = "async";
+        const loaded = new Promise<void>((res, rej) => {
+          img.onload = () => res();
+          img.onerror = () => rej(new Error(`Image failed to load: ${src}`));
+        });
+        const source = sources?.[src];
+        if (source?.srcSet) {
+          if (source.sizes) img.sizes = source.sizes;
+          img.srcset = source.srcSet;
+        }
+        img.src = src;
+        // decode() resolves once the image is ready to be painted without a
+        // further decoding delay; fall back to the load event if unsupported.
+        const decoded =
+          typeof img.decode === "function"
+            ? img.decode().catch(() => loaded)
+            : loaded;
+        Promise.all([loaded, decoded])
+          .then(() => {
+            loadedUrlsRef.current.add(src);
+            resolve();
+          })
+          .catch(reject);
+      }).finally(() => pendingLoads.current.delete(src));
+      pendingLoads.current.set(src, { image: img, ready });
+      return ready;
+    },
+    [sources],
+  );
 
   /** Bounded preload queue so requests never compete with critical resources. */
   const enqueuePreload = useCallback(
@@ -146,7 +172,7 @@ export function useGalleryImages(
           const src = preloadQueueRef.current.shift();
           if (!src) continue;
           activePreloadsRef.current += 1;
-          prepareImage(src)
+          prepareImage(src, "low")
             .catch(() => {
               /* Failed preloads are retried naturally on explicit navigation. */
             })
@@ -230,6 +256,7 @@ export function useGalleryImages(
       const count = images.length;
       const index = ((target % count) + count) % count;
 
+      targetRef.current = index;
       // Returning to the visible image cancels any pending navigation.
       if (index === displayedIndexRef.current) {
         ++requestIdRef.current;
@@ -260,14 +287,14 @@ export function useGalleryImages(
   const next = useCallback(() => {
     // Rapid navigation walks forward from the pending target so repeated
     // clicks are never lost.
-    const base = pendingIndex ?? displayedIndexRef.current;
+    const base = targetRef.current;
     showImage(base + 1);
-  }, [pendingIndex, showImage]);
+  }, [showImage]);
 
   const previous = useCallback(() => {
-    const base = pendingIndex ?? displayedIndexRef.current;
+    const base = targetRef.current;
     showImage(base - 1);
-  }, [pendingIndex, showImage]);
+  }, [showImage]);
 
   const clearError = useCallback(() => setErrorIndex(null), []);
 

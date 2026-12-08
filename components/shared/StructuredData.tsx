@@ -9,9 +9,9 @@ export function OrganizationSchema() {
     "@type": "Organization",
     name: "Onnan Unity Co. Ltd.",
     url: "https://www.onnanunity.com",
-    logo: "https://www.onnanunity.com/images/logo.png",
+    logo: "https://www.onnanunity.com/images/brand/logo.png",
     description:
-      "Nigerian real estate development and civil engineering company. Established in 1999, with a portfolio of residential, commercial and infrastructure projects across Nigeria.",
+      "Nigerian engineering, construction and real estate development company. Established in 1999, with a portfolio of residential, commercial and infrastructure projects across Nigeria.",
     foundingDate: "1999",
     address: {
       "@type": "PostalAddress",

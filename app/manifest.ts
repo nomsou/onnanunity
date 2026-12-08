@@ -1,27 +1,16 @@
-import { MetadataRoute } from "next";
-
+import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Onnan Unity - Luxury Real Estate Developer in Abuja",
+    name: "Onnan Unity – Engineering and Construction",
     short_name: "Onnan Unity",
-    description:
-      "Established in 1999, Onnan Unity develops premium apartments, villas and commercial properties in Abuja, with engineering and construction expertise across Nigeria.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F7F6F2",
-    theme_color: "#8B7A5C",
+    description:
+      "Engineering, construction and real estate development in Nigeria.",
+    background_color: "#FAF9F6",
+    theme_color: "#4B2222",
     icons: [
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
+      { src: "/images/brand/logo.png", sizes: "700x135", type: "image/png" },
     ],
   };
 }

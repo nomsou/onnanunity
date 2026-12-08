@@ -42,3 +42,7 @@ next-env.d.ts
 
 /repomix-output.xml
 /implementation.md
+
+# Local redesign inputs and review evidence
+/design-references/
+/CODEX-KICKOFF.md
