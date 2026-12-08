@@ -122,6 +122,7 @@ export function ProjectCard({
     <article className="project" id={p.slug}>
       <Link
         href={`/properties/${p.slug}`}
+        scroll={false}
         aria-label={`More details about ${p.name}`}
       >
         <div

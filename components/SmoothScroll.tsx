@@ -32,12 +32,10 @@ function Bridge() {
     const restoringHistory = historyPath.current === pathname;
     historyPath.current = null;
 
-    // Property slugs share a layout, so Next can leave its visible scroll
-    // target in place when the detail content changes.
+    // Property card links use this reset after the destination has rendered.
     if (
       !restoringHistory &&
       !window.location.hash &&
-      previous.startsWith("/properties/") &&
       pathname.startsWith("/properties/")
     ) {
       if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
